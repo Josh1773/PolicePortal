@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_title }} - Receipt</title>
+    <style>
+        :root { --blue:#0f3b73; --blue-dark:#08284f; --saffron:#f59e0b; --line:#cfd8e3; --text:#172033; }
+        * { box-sizing:border-box; }
+        body { margin:0; background:#eef3f8; color:var(--text); font-family:Arial,Helvetica,sans-serif; }
+        .toolbar { max-width:900px; margin:20px auto 0; display:flex; justify-content:space-between; gap:10px; padding:0 18px; }
+        .button { min-height:40px; border:0; border-radius:5px; padding:10px 14px; background:var(--blue); color:#fff; font-weight:800; text-decoration:none; cursor:pointer; }
+        .button-light { background:#fff; color:var(--blue-dark); border:1px solid #b8c6d8; }
+        .receipt {
+            max-width:900px;
+            margin:16px auto 34px;
+            background:#fff;
+            border:1px solid var(--line);
+            padding:34px;
+            min-height:620px;
+        }
+        .head {
+            display:grid;
+            grid-template-columns:90px 1fr 90px;
+            gap:18px;
+            align-items:center;
+            border-bottom:4px solid var(--saffron);
+            padding-bottom:18px;
+            text-align:center;
+        }
+        .emblem {
+            width:82px;
+            height:82px;
+            border:3px solid var(--blue-dark);
+            border-radius:50%;
+            display:grid;
+            place-items:center;
+            color:var(--blue-dark);
+            font-weight:900;
+            font-size:11px;
+            line-height:1.15;
+        }
+        .emblem img {
+            width:76%;
+            height:76%;
+            object-fit:contain;
+        }
+        h1,h2,p { margin:0; }
+        .motto { color:#7a3d00; font-weight:900; margin-bottom:5px; }
+        h1 { color:var(--blue-dark); font-size:25px; }
+        h2 { margin-top:22px; text-align:center; color:var(--blue-dark); text-decoration:underline; }
+        table { width:100%; border-collapse:collapse; margin-top:24px; }
+        th,td { border:1px solid var(--line); padding:13px; text-align:left; font-size:15px; }
+        th { background:#f8fafc; color:var(--blue-dark); }
+        .meta th { width:220px; }
+        .sign-row { display:grid; grid-template-columns:1fr 1fr; gap:60px; margin-top:90px; }
+        .sign { border-top:1px solid #222; padding-top:8px; text-align:center; font-weight:800; }
+        .note { margin-top:24px; font-size:13px; color:#475467; }
+        @media print {
+            body { background:#fff; }
+            .toolbar { display:none; }
+            .receipt { margin:0; max-width:none; border:0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <a class="button button-light" href="{{ url_for('issue') }}">Back to Issue Register</a>
+        <button class="button" onclick="window.print()">Download / Print Receipt</button>
+    </div>
+    <section class="receipt">
+        <div class="head">
+            <div class="emblem"><img src="{{ url_for('static', filename='ashok_stambh.svg') }}" alt="Ashok Stambh"></div>
+            <div>
+                <h1>{{ app_title }}</h1>
+                <p>Official Stationery Issue Receipt</p>
+            </div>
+            <div></div>
+        </div>
+        <h2>RECEIPT</h2>
+        <table class="meta">
+            <tr><th>Police Station</th><td>{{ record.police_station }}</td></tr>
+            <tr><th>Date</th><td>{{ record.date }}</td></tr>
+            <tr><th>Time</th><td>{{ record.time }}</td></tr>
+        </table>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sl. No.</th>
+                    <th>Issued Items</th>
+                    <th>Quantity</th>
+                    <th>Unit</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in receipt_items %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ item_name(item.item_id) }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.unit }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="sign-row">
+            <div class="sign">Issued By<br>Stationery Office</div>
+            <div class="sign">Received By<br>Police Station Representative</div>
+        </div>
+        <p class="note">This receipt is generated from the ALIPURDUAR POLICE STATIONERY OFFICE portal.</p>
+    </section>
+</body>
+</html>

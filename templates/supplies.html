@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_title }} - Vendor Supplies</title>
+    <style>
+        :root { --blue:#0f3b73; --blue-dark:#08284f; --saffron:#f59e0b; --white:#fff; --bg:#f3f6fb; --line:#d7e0eb; --text:#172033; --muted:#667085; }
+        * { box-sizing:border-box; }
+        body { margin:0; background:linear-gradient(180deg,#fff7e8 0,var(--bg) 230px); color:var(--text); font-family:Arial,Helvetica,sans-serif; }
+        .hero { background:linear-gradient(120deg,var(--saffron),var(--white) 48%,var(--blue)); border-bottom:4px solid var(--blue-dark); }
+        .hero-inner { max-width:1280px; margin:0 auto; padding:20px 28px; display:grid; grid-template-columns:auto 1fr auto; gap:18px; align-items:center; }
+        .emblem { width:78px; height:78px; border:3px solid var(--blue-dark); border-radius:50%; background:var(--white); display:grid; place-items:center; color:var(--blue-dark); font-weight:900; text-align:center; font-size:11px; line-height:1.15; }
+        .emblem img { width:76%; height:76%; object-fit:contain; }
+        h1,h2,p { margin:0; } h1 { color:var(--blue-dark); font-size:31px; } .motto { color:#7a3d00; font-weight:800; margin-top:4px; }
+        .user-box { text-align:right; color:var(--blue-dark); font-size:13px; font-weight:700; }
+        .nav { background:var(--blue-dark); } .nav-inner { max-width:1280px; margin:0 auto; padding:0 28px; display:flex; gap:2px; flex-wrap:wrap; }
+        .nav a { color:var(--white); text-decoration:none; padding:13px 16px; font-weight:700; font-size:14px; }
+        .nav a.active,.nav a:hover { background:var(--saffron); color:#1f2937; }
+        main { max-width:1280px; margin:0 auto; padding:24px 28px 44px; }
+        .panel { background:var(--white); border:1px solid var(--line); border-radius:8px; box-shadow:0 14px 32px rgba(15,59,115,.08); overflow:hidden; margin-bottom:20px; }
+        .panel-head { padding:16px 18px; background:#edf4ff; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:12px; }
+        .panel-head h2 { color:var(--blue-dark); font-size:19px; } .panel-head p { color:var(--muted); font-size:13px; }
+        .form-grid { padding:18px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; align-items:end; }
+        .line-items { padding:0 18px 18px; display:grid; gap:10px; }
+        .line-row { display:grid; grid-template-columns:1fr 150px 150px; gap:12px; align-items:end; padding:12px; border:1px solid var(--line); border-radius:7px; background:#fbfdff; }
+        label { display:block; margin-bottom:6px; color:#344054; font-size:13px; font-weight:800; }
+        input,select { width:100%; min-height:42px; border:1px solid #b8c6d8; border-radius:5px; padding:10px; font-size:14px; background:var(--white); }
+        input:focus,select:focus { outline:3px solid rgba(245,158,11,.28); border-color:var(--saffron); }
+        button,.button { min-height:42px; border:0; border-radius:5px; padding:10px 15px; background:var(--blue); color:var(--white); cursor:pointer; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+        button:hover,.button:hover { background:var(--blue-dark); } .button-light { background:var(--white); color:var(--blue-dark); border:1px solid #b8c6d8; }
+        .table-wrap { overflow-x:auto; } table { width:100%; border-collapse:collapse; min-width:1100px; }
+        th,td { padding:13px 15px; border-bottom:1px solid var(--line); text-align:left; font-size:14px; }
+        th { background:#f8fafc; color:var(--blue-dark); text-transform:uppercase; font-size:12px; }
+        .empty { padding:28px; text-align:center; color:var(--muted); }
+        @media(max-width:900px){ .hero-inner{grid-template-columns:1fr;text-align:center}.emblem{margin:0 auto}.user-box{text-align:center}.form-grid{grid-template-columns:1fr}h1{font-size:23px} }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <div class="hero-inner">
+            <div class="emblem"><img src="{{ url_for('static', filename='ashok_stambh.svg') }}" alt="Ashok Stambh"></div>
+            <div>
+                <h1>{{ app_title }}</h1>
+                <p>Vendor supply record by month and financial year</p>
+            </div>
+            <div class="user-box">Logged in: {{ session.user_id }}<br><a href="{{ url_for('logout') }}">Logout</a></div>
+        </div>
+    </header>
+    <nav class="nav"><div class="nav-inner">
+        <a href="{{ url_for('home') }}">1. Add Item Master</a>
+        <a class="active" href="{{ url_for('supplies') }}">2. Vendor Supplies</a>
+        <a href="{{ url_for('stock') }}">3. Present Stock</a>
+        <a href="{{ url_for('issue') }}">4. Issue Receipt</a>
+    </div></nav>
+    <main>
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>{% if edit_supply %}Edit Vendor Supply{% else %}Add Items Supplied By Vendor{% endif %}</h2>
+                    <p>Record what each vendor supplied in the month and financial year.</p>
+                </div>
+            </div>
+            <form method="POST" action="{% if edit_supply %}{{ url_for('edit_supply', supply_id=edit_supply.id) }}{% else %}{{ url_for('add_supply') }}{% endif %}">
+                <div class="form-grid">
+                    <div><label for="vendor">Vendor Name</label><input id="vendor" name="vendor" type="text" value="{{ edit_supply.vendor if edit_supply else '' }}" required></div>
+                    <div><label for="memo_no">Memo No</label><input id="memo_no" name="memo_no" type="text" value="{{ edit_supply.memo_no if edit_supply else '' }}"></div>
+                    <div><label for="po_no">P.O No</label><input id="po_no" name="po_no" type="text" value="{{ edit_supply.po_no if edit_supply else '' }}"></div>
+                    <div><label for="date">Date</label><input id="date" name="date" type="date" value="{{ edit_supply.date if edit_supply else '' }}" required></div>
+                    <div><label for="financial_year">Financial Year</label><input id="financial_year" name="financial_year" type="text" value="{{ edit_supply.financial_year if edit_supply else financial_year }}" placeholder="2026-2027" required></div>
+                </div>
+                <div class="line-items">
+                    {% for row_no in ([1] if edit_supply else range(1, 6)) %}
+                    <div class="line-row">
+                <div>
+                    <label for="item_id_{{ row_no }}">Items Name {% if not edit_supply %}{{ row_no }}{% endif %}</label>
+                    <select id="item_id_{{ row_no }}" name="item_id" {% if edit_supply or row_no == 1 %}required{% endif %}>
+                        <option value="">Select item</option>
+                        {% for item in item_master %}
+                            <option value="{{ item.id }}" {% if edit_supply and edit_supply.item_id == item.id %}selected{% endif %}>{{ item.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div><label for="quantity_{{ row_no }}">Quantity</label><input id="quantity_{{ row_no }}" name="quantity" type="number" min="1" value="{{ edit_supply.quantity if edit_supply else '' }}" {% if edit_supply or row_no == 1 %}required{% endif %}></div>
+                <div>
+                    <label for="unit_{{ row_no }}">Unit</label>
+                    <select id="unit_{{ row_no }}" name="unit" {% if edit_supply or row_no == 1 %}required{% endif %}>
+                        <option value="">Select unit</option>
+                        {% for unit in units %}
+                            <option value="{{ unit }}" {% if edit_supply and edit_supply.unit == unit %}selected{% endif %}>{{ unit }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="form-grid"><div><button type="submit">{% if edit_supply %}Update Record{% else %}Add Items{% endif %}</button></div></div>
+            </form>
+        </section>
+        <section class="panel">
+            <div class="panel-head"><div><h2>Vendor Supply Register</h2><p>Use this at year ending to verify vendor-wise supply records.</p></div></div>
+            <div class="table-wrap">
+                {% if supplies %}
+                    <table><thead><tr><th>Sl. No.</th><th>Items Name</th><th>Quantity</th><th>Unit</th><th>Vendor Name</th><th>Memo No</th><th>P.O No</th><th>Date</th><th>Financial Year</th><th>Edit</th></tr></thead>
+                    <tbody>
+                    {% for supply in supplies %}
+                        <tr>
+                            <td>{{ loop.index }}</td><td><strong>{{ item_name(supply.item_id) }}</strong></td><td>{{ supply.quantity }}</td><td>{{ supply.unit }}</td><td>{{ supply.vendor }}</td><td>{{ supply.memo_no or '-' }}</td><td>{{ supply.po_no or '-' }}</td><td>{{ supply.date }}</td><td>{{ supply.financial_year }}</td>
+                            <td><a class="button button-light" href="{{ url_for('supplies', edit=supply.id) }}">Edit</a></td>
+                        </tr>
+                    {% endfor %}
+                    </tbody></table>
+                {% else %}
+                    <div class="empty">No vendor supply records added yet.</div>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+</body>
+</html>

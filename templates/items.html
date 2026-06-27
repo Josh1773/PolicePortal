@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_title }} - Item Master</title>
+    <style>
+        :root {
+            --blue: #0f3b73;
+            --blue-dark: #08284f;
+            --saffron: #f59e0b;
+            --white: #ffffff;
+            --bg: #f3f6fb;
+            --line: #d7e0eb;
+            --text: #172033;
+            --muted: #667085;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #fff7e8 0, var(--bg) 230px);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        .hero {
+            background: linear-gradient(120deg, var(--saffron), var(--white) 48%, var(--blue));
+            border-bottom: 4px solid var(--blue-dark);
+        }
+        .hero-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 20px 28px;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 18px;
+            align-items: center;
+        }
+        .emblem {
+            width: 78px;
+            height: 78px;
+            border: 3px solid var(--blue-dark);
+            border-radius: 50%;
+            background: var(--white);
+            display: grid;
+            place-items: center;
+            color: var(--blue-dark);
+            font-weight: 900;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.15;
+        }
+        .emblem img {
+            width:76%;
+            height:76%;
+            object-fit:contain;
+        }
+        h1, h2, p { margin: 0; }
+        h1 {
+            color: var(--blue-dark);
+            font-size: 31px;
+            letter-spacing: 0;
+        }
+        .motto {
+            color: #7a3d00;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+        .user-box {
+            text-align: right;
+            color: var(--blue-dark);
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .nav {
+            background: var(--blue-dark);
+        }
+        .nav-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 28px;
+            display: flex;
+            gap: 2px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            color: var(--white);
+            text-decoration: none;
+            padding: 13px 16px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .nav a.active, .nav a:hover {
+            background: var(--saffron);
+            color: #1f2937;
+        }
+        main {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px 28px 44px;
+        }
+        .panel {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            box-shadow: 0 14px 32px rgba(15, 59, 115, 0.08);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .panel-head {
+            padding: 16px 18px;
+            background: #edf4ff;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .panel-head h2 {
+            color: var(--blue-dark);
+            font-size: 19px;
+        }
+        .panel-head p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+        .form-grid {
+            padding: 18px;
+            display: grid;
+            grid-template-columns: 1fr 260px auto;
+            gap: 14px;
+            align-items: end;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #344054;
+            font-size: 13px;
+            font-weight: 800;
+        }
+        input, select {
+            width: 100%;
+            min-height: 42px;
+            border: 1px solid #b8c6d8;
+            border-radius: 5px;
+            padding: 10px;
+            font-size: 14px;
+            background: var(--white);
+        }
+        input:focus, select:focus {
+            outline: 3px solid rgba(245, 158, 11, 0.28);
+            border-color: var(--saffron);
+        }
+        button, .button {
+            min-height: 42px;
+            border: 0;
+            border-radius: 5px;
+            padding: 10px 15px;
+            background: var(--blue);
+            color: var(--white);
+            cursor: pointer;
+            font-weight: 800;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        button:hover, .button:hover { background: var(--blue-dark); }
+        .button-light {
+            background: var(--white);
+            color: var(--blue-dark);
+            border: 1px solid #b8c6d8;
+        }
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+        th, td {
+            padding: 13px 15px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            font-size: 14px;
+        }
+        th {
+            background: #f8fafc;
+            color: var(--blue-dark);
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+        .empty {
+            padding: 28px;
+            text-align: center;
+            color: var(--muted);
+        }
+        @media (max-width: 760px) {
+            .hero-inner { grid-template-columns: 1fr; text-align: center; }
+            .emblem { margin: 0 auto; }
+            .user-box { text-align: center; }
+            .form-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 23px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <div class="hero-inner">
+            <div class="emblem"><img src="{{ url_for('static', filename='ashok_stambh.svg') }}" alt="Ashok Stambh"></div>
+            <div>
+                <h1>{{ app_title }}</h1>
+                <p>Stationery stock management dashboard</p>
+            </div>
+            <div class="user-box">
+                Logged in: {{ session.user_id }}<br>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        </div>
+    </header>
+    <nav class="nav">
+        <div class="nav-inner">
+            <a class="active" href="{{ url_for('home') }}">1. Add Item Master</a>
+            <a href="{{ url_for('supplies') }}">2. Vendor Supplies</a>
+            <a href="{{ url_for('stock') }}">3. Present Stock</a>
+            <a href="{{ url_for('issue') }}">4. Issue Receipt</a>
+        </div>
+    </nav>
+
+    <main>
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>{% if edit_item %}Edit Item{% else %}Add Items{% endif %}</h2>
+                    <p>Only item name and category are entered here.</p>
+                </div>
+            </div>
+            <form class="form-grid" method="POST" action="{% if edit_item %}{{ url_for('edit_item', item_id=edit_item.id) }}{% else %}{{ url_for('add_item') }}{% endif %}">
+                <div>
+                    <label for="name">Items Name</label>
+                    <input id="name" name="name" type="text" value="{{ edit_item.name if edit_item else '' }}" required>
+                </div>
+                <div>
+                    <label for="category">Category</label>
+                    <select id="category" name="category" required>
+                        <option value="">Select category</option>
+                        {% for category in categories %}
+                            <option value="{{ category }}" {% if edit_item and edit_item.category == category %}selected{% endif %}>{{ category }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <button type="submit">{% if edit_item %}Update Item{% else %}Add Items{% endif %}</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Category Wise Item Master</h2>
+                    <p>Fresh register. Old sample/issued items have been removed.</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                {% if items %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sl. No.</th>
+                                <th>Items Name</th>
+                                <th>Category</th>
+                                <th>Edit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td><strong>{{ item.name }}</strong></td>
+                                    <td>{{ item.category }}</td>
+                                    <td><a class="button button-light" href="{{ url_for('home', edit=item.id) }}">Edit</a></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="empty">No items added yet.</div>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+</body>
+</html>
